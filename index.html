@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f4ef"><title>Shiftly — Work Time Tracker</title>
+<style>
+:root{--bg:#f5f4ef;--card:#fff;--ink:#202923;--muted:#7a827c;--line:#e9ebe5;--green:#245b45;--mint:#e8f1eb;--gold:#d8a85d;--shadow:0 12px 34px rgba(30,48,38,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:28px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.5px;font-size:21px}.logo{width:38px;height:38px;border-radius:13px;background:var(--green);color:white;display:grid;place-items:center;font-size:19px}.sub{color:var(--muted);font-size:12px}.datepill{background:#fff;border:1px solid var(--line);padding:9px 13px;border-radius:30px;color:#59645c;font-size:12px}
+.hero{background:var(--green);color:#fff;border-radius:25px;padding:28px 30px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #ffffff20;border-radius:50%;right:-80px;top:-140px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}.eyebrow{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#c7d9cd;font-weight:700}.clock{font-size:clamp(36px,7vw,58px);letter-spacing:-2px;font-weight:750;margin:5px 0}.hero p{margin:0;color:#d5e1d8;font-size:13px}.status{display:inline-flex;align-items:center;gap:7px;margin-top:16px;background:#ffffff18;border:1px solid #ffffff25;padding:7px 11px;border-radius:30px;font-size:12px}.dot{width:7px;height:7px;background:#b8e4c7;border-radius:50%}.actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;z-index:1}.btn{border:0;border-radius:13px;padding:13px 17px;font-weight:750;font-size:13px;cursor:pointer;transition:.15s}.btn:active{transform:scale(.98)}.primary{background:#fff;color:var(--green)}.soft{background:#ffffff18;color:white;border:1px solid #ffffff40}.btn:disabled{opacity:.35;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:18px;box-shadow:var(--shadow)}.stat label{display:block;color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.4px;text-transform:uppercase}.stat strong{display:block;font-size:25px;letter-spacing:-.8px;margin-top:5px}.stat small{color:var(--muted);font-size:11px}
+.grid{display:grid;grid-template-columns:1.35fr .85fr;gap:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.panel h2{font-size:16px;margin:0;letter-spacing:-.3px}.panel-head span{font-size:11px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.field label{font-size:11px;color:var(--muted);font-weight:700}.field input{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;font:inherit;background:#fbfcfa;color:var(--ink);outline:none}.field input:focus{border-color:#7ea38b;box-shadow:0 0 0 3px #e8f1eb}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.save{width:100%;background:var(--green);color:white;margin-top:3px}.records{display:flex;flex-direction:column;gap:9px}.record{display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:8px}.record:last-child{border:0}.recdate{font-size:13px;font-weight:750}.rectime{font-size:11px;color:var(--muted);margin-top:3px}.recmoney{text-align:right;font-size:13px;font-weight:750}.recmoney small{display:block;color:var(--muted);font-weight:500;font-size:10px}.tools{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap}.mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:700;color:#526057;cursor:pointer}.empty{padding:22px 0;text-align:center;color:var(--muted);font-size:12px}
+.note{margin-top:14px;color:var(--muted);font-size:10px;text-align:center}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#202923;color:white;padding:10px 15px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+@media(max-width:700px){.wrap{padding:18px 14px 40px}.hero{grid-template-columns:1fr;padding:23px 21px}.actions{justify-content:flex-start}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:20px}.grid{grid-template-columns:1fr}.datepill{font-size:10px}.top{margin-bottom:18px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="logo">✳</div><div>shiftly<div class="sub">YOUR WORK, CLEARLY TRACKED</div></div></div><div class="datepill" id="today">—</div></header>
+<section class="hero">
+<div><div class="eyebrow">YOUR SHIFT TODAY</div><div class="clock" id="clock">00:00:00</div><p id="heroText">Every hour, accounted for.</p><div class="status"><span class="dot"></span><span id="statusText">Not clocked in</span></div></div>
+<div class="actions"><button class="btn primary" id="inBtn">Clock in</button><button class="btn soft" id="breakBtn" disabled>Start break</button><button class="btn soft" id="outBtn" disabled>Clock out</button></div>
+</section>
+<section class="stats">
+<div class="stat"><label>Hours this week</label><strong id="weekHours">0.0h</strong><small>Including completed shifts</small></div>
+<div class="stat"><label>Estimated earnings</label><strong id="weekPay">$0.00</strong><small>Based on your hourly rate</small></div>
+<div class="stat"><label>Hourly rate</label><strong id="rateView">$25.00</strong><small>Australian dollars · AUD</small></div>
+</section>
+<section class="grid">
+<div class="panel"><div class="panel-head"><h2>Recent shifts</h2><span>Saved on this device</span></div><div class="records" id="records"></div><div class="tools"><button class="mini" id="csvBtn">↓ Export CSV</button><button class="mini" id="clearBtn">Clear all records</button></div></div>
+<div class="panel">
+<div class="panel-head"><h2>Weekly pay log</h2><span>Actual payments</span></div>
+<div class="stats" style="grid-template-columns:1fr 1fr;margin:0 0 12px">
+  <div class="stat" style="box-shadow:none;padding:12px;background:#f8faf7"><label>Expected pay</label><strong id="expectedPay" style="font-size:20px">$0.00</strong><small>From saved shifts</small></div>
+  <div class="stat" style="box-shadow:none;padding:12px;background:#f8faf7"><label>Received</label><strong id="receivedPay" style="font-size:20px">$0.00</strong><small>Payments logged</small></div>
+</div>
+<div class="formrow">
+ <div class="field"><label>PAYMENT DATE</label><input type="date" id="payDate"></div>
+ <div class="field"><label>AMOUNT RECEIVED (AUD)</label><input type="number" min="0" step=".01" id="payAmount" placeholder="e.g. 650"></div>
+</div>
+<div class="formrow">
+ <div class="field"><label>WEEK STARTING (MONDAY)</label><input type="date" id="payWeek"></div>
+ <div class="field"><label>PAYMENT NOTE</label><input type="text" id="payNote" placeholder="e.g. Cash / bank transfer"></div>
+</div>
+<button class="btn save" id="addPayBtn">＋ Record payment received</button>
+<div class="panel-head" style="margin:20px 0 8px"><h2>Payment history</h2><span>Weekly records</span></div>
+<div class="records" id="payments"></div>
+<p class="note" style="text-align:left">Record the actual date the manager pays you, even if it is later than the week you worked.</p>
+</div>
+<div class="panel"><div class="panel-head"><h2>Quick settings</h2><span>Personalise</span></div>
+<div class="field"><label>HOURLY PAY RATE (AUD)</label><input type="number" min="0" step=".01" id="rate" value="25"></div>
+<div class="field"><label>DEFAULT UNPAID BREAK (MINUTES)</label><input type="number" min="0" step="1" id="defaultBreak" value="30"></div>
+<div class="field"><label>SHIFT NOTE (OPTIONAL)</label><input type="text" id="note" placeholder="e.g. Cafe / Sushi shift"></div>
+<div class="formrow"><div class="field"><label>MANUAL START</label><input type="time" id="manualStart"></div><div class="field"><label>MANUAL FINISH</label><input type="time" id="manualEnd"></div></div>
+<button class="btn save" id="manualBtn">＋ Add past shift</button>
+<p class="note" style="text-align:left">Your records stay in this browser on this device. Export CSV regularly to keep a backup.</p>
+</div></section><p class="note">SHIFTLY · AUSTRALIA / SYDNEY TIME · YOUR DATA STAYS ON YOUR DEVICE</p></main><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const key='shiftly_records_v1', settingsKey='shiftly_settings_v1';
+let records=JSON.parse(localStorage.getItem(key)||'[]');
+let payments=JSON.parse(localStorage.getItem('shiftly_payments_v1')||'[]');
+let active=JSON.parse(localStorage.getItem('shiftly_active_v1')||'null');
+let settings=JSON.parse(localStorage.getItem(settingsKey)||'{"rate":25,"defaultBreak":30}');
+$('rate').value=settings.rate;$('defaultBreak').value=settings.defaultBreak;
+const money=n=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).format(n);
+const dateFmt=d=>new Intl.DateTimeFormat('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone:'Australia/Sydney'}).format(new Date(d));
+const timeFmt=d=>new Intl.DateTimeFormat('en-AU',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Australia/Sydney'}).format(new Date(d));
+function save(){localStorage.setItem(key,JSON.stringify(records));localStorage.setItem('shiftly_active_v1',JSON.stringify(active));}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function duration(s,e,br=0){return Math.max(0,(new Date(e)-new Date(s))/3600000-br/60)}
+function weekStart(){let d=new Date();let day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);d.setHours(0,0,0,0);return d}
+function render(){
+ const now=new Date();$('today').textContent=new Intl.DateTimeFormat('en-AU',{weekday:'long',day:'numeric',month:'long',timeZone:'Australia/Sydney'}).format(now);
+ $('rateView').textContent=money(Number(settings.rate)||0);
+ let start=weekStart(),hrs=0;records.filter(r=>new Date(r.start)>=start).forEach(r=>hrs+=r.hours);
+ if(active&&new Date(active.start)>=start){let elapsed=(now-new Date(active.start))/3600000-(active.breakMinutes||0)/60;if(active.breakStart)elapsed-=(now-new Date(active.breakStart))/3600000;hrs+=Math.max(0,elapsed)}
+ $('weekHours').textContent=hrs.toFixed(1)+'h';$('weekPay').textContent=money(hrs*(Number(settings.rate)||0));
+ $('inBtn').disabled=!!active;$('outBtn').disabled=!active;$('breakBtn').disabled=!active;$('breakBtn').textContent=active?.breakStart?'End break':'Start break';
+ $('statusText').textContent=!active?'Not clocked in':active.breakStart?'On break':'On shift';
+ $('heroText').textContent=active?'Shift started at '+timeFmt(active.start):'Every hour, accounted for.';
+ 
+ let selectedWeek=$('payWeek')?.value;
+ let weekStartDate=selectedWeek?new Date(selectedWeek+'T00:00:00'):null;
+ let weekEndDate=weekStartDate?new Date(weekStartDate.getTime()+7*86400000):null;
+ let totalExpected=records.filter(r=>!weekStartDate||(new Date(r.start)>=weekStartDate&&new Date(r.start)<weekEndDate)).reduce((sum,r)=>sum+(Number(r.pay)||0),0);
+ let totalReceived=payments.filter(p=>!selectedWeek||localDateInput(new Date(p.week))===selectedWeek).reduce((sum,p)=>sum+(Number(p.amount)||0),0);
+ $('expectedPay').textContent=money(totalExpected);
+ $('receivedPay').textContent=money(totalReceived);
+ $('payments').innerHTML=payments.slice().reverse().slice(0,10).map(p=>`<div class="record"><div><div class="recdate">${dateFmt(p.date)} · Week of ${dateFmt(p.week)}</div><div class="rectime">${escapeHtml(p.note||'Payment received')}</div></div><div class="recmoney">${money(p.amount)}<small><button class="mini" data-pay-del="${p.id}">Delete</button></small></div></div>`).join('')||'<div class="empty">No payments recorded yet.</div>';
+ document.querySelectorAll('[data-pay-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete this payment record?')){payments=payments.filter(p=>p.id!==b.dataset.payDel);localStorage.setItem('shiftly_payments_v1',JSON.stringify(payments));render();toast('Payment record deleted')}});
+
+ $('records').innerHTML=records.slice().reverse().slice(0,12).map(r=>`<div class="record"><div><div class="recdate">${dateFmt(r.start)}${r.note?' · '+escapeHtml(r.note):''}</div><div class="rectime">${timeFmt(r.start)} – ${timeFmt(r.end)} · ${r.breakMinutes||0} min break</div></div><div class="recmoney">${r.hours.toFixed(2)}h<small>${money(r.pay)}</small></div></div>`).join('')||'<div class="empty">No shifts yet. Clock in to start tracking ✨</div>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('inBtn').onclick=()=>{active={start:new Date().toISOString(),breakMinutes:0,breakStart:null,note:$('note').value.trim()};save();render();toast('You are clocked in. Have a great shift!')};
+$('breakBtn').onclick=()=>{if(!active)return;if(!active.breakStart){active.breakStart=new Date().toISOString();toast('Break started')}else{active.breakMinutes+=(new Date()-new Date(active.breakStart))/60000;active.breakStart=null;toast('Break ended')}save();render()};
+$('outBtn').onclick=()=>{if(!active)return;if(active.breakStart){active.breakMinutes+=(new Date()-new Date(active.breakStart))/60000;active.breakStart=null}let end=new Date().toISOString(),h=duration(active.start,end,active.breakMinutes);records.push({start:active.start,end,breakMinutes:Math.round(active.breakMinutes),hours:h,pay:h*(Number(settings.rate)||0),note:active.note||''});active=null;save();render();toast('Shift saved successfully')};
+function settingsSave(){settings={rate:Number($('rate').value)||0,defaultBreak:Number($('defaultBreak').value)||0};localStorage.setItem(settingsKey,JSON.stringify(settings));render()}
+$('rate').onchange=settingsSave;$('defaultBreak').onchange=settingsSave;
+$('manualBtn').onclick=()=>{let a=$('manualStart').value,b=$('manualEnd').value;if(!a||!b){toast('Please enter start and finish times');return}let d=new Date(),s=new Date(d),e=new Date(d);s.setHours(...a.split(':').map(Number),0,0);e.setHours(...b.split(':').map(Number),0,0);if(e<=s)e.setDate(e.getDate()+1);let br=settings.defaultBreak,h=duration(s,e,br);records.push({start:s.toISOString(),end:e.toISOString(),breakMinutes:br,hours:h,pay:h*settings.rate,note:$('note').value.trim()});save();render();toast('Past shift added')};
+$('csvBtn').onclick=()=>{let rows=[['WORK SHIFTS'],['Date','Start','Finish','Break minutes','Hours','Pay AUD','Note'],...records.map(r=>[dateFmt(r.start),timeFmt(r.start),timeFmt(r.end),r.breakMinutes,r.hours.toFixed(2),r.pay.toFixed(2),r.note]),[],['PAYMENTS RECEIVED'],['Payment date','Week starting','Amount AUD','Note'],...payments.map(p=>[dateFmt(p.date),dateFmt(p.week),Number(p.amount).toFixed(2),p.note])];let csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='shiftly-work-records.csv';a.click();URL.revokeObjectURL(a.href)};
+$('clearBtn').onclick=()=>{if(confirm('Delete all saved shift records from this device?')){records=[];save();render();toast('Records cleared')}};
+function tick(){let d=new Date();$('clock').textContent=new Intl.DateTimeFormat('en-AU',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'Australia/Sydney'}).format(d);render()}
+
+function localDateInput(d){let x=new Date(d);return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function mondayOf(d){let x=new Date(d+'T12:00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return localDateInput(x)}
+$('payDate').value=localDateInput(new Date());
+$('payWeek').value=mondayOf(localDateInput(new Date()));
+$('payDate').onchange=()=>{if(!$('payWeek').value)$('payWeek').value=mondayOf($('payDate').value)};
+$('payWeek').onchange=render;
+$('addPayBtn').onclick=()=>{
+ let date=$('payDate').value,amount=Number($('payAmount').value),week=$('payWeek').value;
+ if(!date||!week||!Number.isFinite(amount)||amount<=0){toast('Enter a payment date, week and amount');return}
+ payments.push({id:Date.now().toString(),date:new Date(date+'T12:00:00').toISOString(),week:new Date(week+'T12:00:00').toISOString(),amount,note:$('payNote').value.trim()});
+ localStorage.setItem('shiftly_payments_v1',JSON.stringify(payments));
+ $('payAmount').value='';$('payNote').value='';render();toast('Payment saved');
+};
+
+tick();setInterval(tick,1000);
+</script></body></html>
